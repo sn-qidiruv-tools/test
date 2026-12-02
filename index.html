@@ -130,6 +130,7 @@ html[data-theme=dark] .tind{background:#636366}html[data-theme=dark] .tseg butto
 .acts{position:absolute;top:10px;right:10px;display:flex;gap:6px}.acts .btn{width:32px;height:32px;padding:0;border-radius:50%}.card.hx2 .top{padding-right:80px}
 .ii{display:inline-flex;vertical-align:-3px;color:var(--bl);margin-right:2px}.ab{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--bl);color:#fff;font-size:10px;font-weight:700;margin-right:3px}
 @media(max-width:899px){body{font-size:14px}header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}.logo b{font-size:16px}.logo .mark{width:34px;height:34px}header button{width:34px;height:34px}.side{padding:12px 12px 118px}.card{padding:13px;border-radius:20px}.mk{font-size:17px}.top b{font-size:15px}.qn{font-size:26px}.sum b{font-size:17px}.sum>div{padding:9px 4px}.btn{padding:10px 15px}.btn.s{padding:6px 11px;font-size:12.5px}input,select{padding:10px 12px}.tseg button{padding:8px 2px;font-size:12.5px}nav button{font-size:10px}nav svg{width:19px;height:19px}.modal h3{font-size:19px}.modal{padding:8px 18px calc(20px + env(safe-area-inset-bottom))}#meter{font-size:23px}.kpi b{font-size:26px}.chip{padding:5px 10px;font-size:12px}}
+@media(max-width:899px){nav{padding:3px;border-radius:26px;bottom:calc(8px + env(safe-area-inset-bottom))}nav button{padding:5px 2px 4px;font-size:9.5px;border-radius:20px;gap:1px}nav svg{width:18px;height:18px}.nind{border-radius:20px}.bar{height:4px;margin:8px 0 6px}.card{padding:11px;border-radius:17px;margin-bottom:8px}.btn{padding:9px 13px}.btn.s{padding:5px 10px;font-size:12px}.mk{font-size:16px}.qn{font-size:23px}.qn small{font-size:11px}.pill{font-size:10px;padding:2px 8px}.dot{width:10px;height:10px}.acts .btn,.xb{width:28px;height:28px}.acts .btn svg{width:14px;height:14px}.card.hx2 .top{padding-right:70px}.sum>div{padding:7px 3px;border-radius:14px}.sum b{font-size:16px}.sum span{font-size:10px}.chip{padding:4px 9px;font-size:11.5px}.tseg{padding:3px;border-radius:15px}.tseg button{padding:7px 2px;font-size:12px;border-radius:12px}.tind{top:3px;bottom:3px;border-radius:12px}#fab{width:48px;height:48px;bottom:calc(76px + env(safe-area-inset-bottom))}#sy{bottom:calc(70px + env(safe-area-inset-bottom))}#dbar,#mbar{bottom:calc(72px + env(safe-area-inset-bottom));border-radius:20px;padding:8px 10px}#meter{font-size:21px}.tool{height:34px;padding:0 11px;font-size:12.5px}#bm button{padding:5px 11px;font-size:12px}#lg{padding:6px 10px;font-size:11px}}
 </style>
 </head>
 <body data-t="baraban" data-m="0">
@@ -179,16 +180,10 @@ const nowS=()=>fmt(new Date().toISOString());
 function tsv(s){const m=fmt(s).match(/(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/);return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):new Date(0)}
 function toast(m,t){const e=document.createElement("div");e.className="toast "+(t||"ok");e.textContent=m;$("toasts").appendChild(e);setTimeout(()=>e.remove(),3200)}
 async function api(action,x={}){const r=await fetch(API,{method:"POST",body:JSON.stringify({...x,action,u:S.u,p:S.p})});const t=await r.text();return{j:JSON.parse(t),t}}
-function cache(){S.rol=D.rol||S.rol;try{localStorage.setItem("kb_s",JSON.stringify(S));{const ac=D.baraban.filter(b=>!isFin(b)),ids=new Set(ac.map(b=>b.id));localStorage.setItem("kb_d",JSON.stringify({baraban:ac,kabel:D.kabel.filter(l=>ids.has(l.baraban)),tuman:D.tuman,names:D.names}))}}catch(e){}}
-function mergePart(j){
- Object.assign(D,{rol:j.rol,ism:j.ism,names:j.names,tuman:j.tuman});
- const keep=D.baraban.filter(b=>j.part=="act"?isFin(b):!isFin(b)),newIds=new Set(j.baraban.map(b=>b.id)),keepIds=new Set(keep.map(b=>b.id));
- D.baraban=j.baraban.concat(keep.filter(b=>!newIds.has(b.id)));
- D.kabel=j.kabel.concat(D.kabel.filter(l=>keepIds.has(l.baraban)&&!newIds.has(l.baraban)));
- if(j.part=="fin")finLoaded=true}
-function loadParts(){const e0=ep,pa=api("list",{part:"act"}),pf=api("list",{part:"fin"});
- pf.then(({j})=>{if(e0!=ep||j.err||Q.length)return;adopt(j)}).catch(()=>{});
- return pa.then(({j})=>{if(j.err)throw new Error(j.err);return e0!=ep?null:j})}
+function cache(){S.rol=D.rol||S.rol;try{localStorage.setItem("kb_s",JSON.stringify(S));localStorage.setItem("kb_d",JSON.stringify({baraban:D.baraban,kabel:D.kabel.slice(-10),tarix:D.tarix.slice(0,10),tuman:D.tuman,names:D.names}))}catch(e){}}
+function mergePart(j){if(finLoaded)return;Object.assign(D,{rol:j.rol,ism:j.ism,names:j.names,tuman:j.tuman,baraban:j.baraban,kabel:j.kabel});if(j.tarix)D.tarix=j.tarix}
+function bgFull(){const e0=ep;return api("list",{tl:1}).then(({j})=>{if(e0!=ep||j.err||Q.length)return;adopt(j)}).catch(()=>{})}
+function loadParts(){const e0=ep;bgFull();return api("list",{lim:10}).then(({j})=>{if(j.err)throw new Error(j.err);return e0!=ep?null:j})}
 function adopt(j,full){if(j.v){lastV=j.v;if(full)fullV=j.v}const sg=()=>JSON.stringify([D.baraban,D.kabel,D.tuman,D.tarix,D.savat,D.tgerr,finLoaded],(k,v)=>k=="_p"?undefined:v),o=sg();if(j.part)mergePart(j);else{D=Object.assign(D,j);finLoaded=true}cache();if(o===sg())return;const a=document.activeElement;if(a&&a.tagName=="INPUT"&&a.closest("#side"))return;render()}
 function syncUI(off){const e=$("sy");e.className=Q.length||off?"on"+(off?" off":""):"";e.innerHTML=Q.length||off?`<span class="spin">${ic("ref",13)}</span>${off?"Oflayn, qayta uriniladi":"Saqlanmoqda"}`:""}
 let lastV=null,fullV=null;
@@ -207,7 +202,7 @@ async function refresh(m,force){
  if(!S||Q.length||running)return;const e0=ep;$("rf").classList.add("spin");
  try{const full=["tarix","savat","panel"].includes(tab)?1:0;
   if(!m&&!force&&lastV){const{j}=await api("ping");if(!j.err&&j.v===lastV&&(!full||fullV===lastV))return}
-  const{j}=await api("list",{full});if(j.err)throw new Error(j.err);if(Q.length||e0!=ep)return;adopt(j,full);if(m)toast("Yangilandi")}
+  const{j}=await api("list",full?{full}:{tl:1});if(j.err)throw new Error(j.err);if(Q.length||e0!=ep)return;adopt(j,full);if(m)toast("Yangilandi")}
  catch(e){if(m)toast(e.message,"err")}finally{$("rf").classList.remove("spin")}}
 function rc(){const u={};D.kabel.forEach(l=>u[l.baraban]=(u[l.baraban]||0)+Number(l.metr));D.baraban.forEach(b=>{b.used=Math.round((u[b.id]||0)*10)/10;b.left=Math.round((b.metr-(u[b.id]||0))*10)/10})}
 function apply(a,x){
@@ -316,7 +311,7 @@ addEventListener("resize",()=>{if(!S)return;updNav(true);const t=document.queryS
 function setTS(t){TS=t;try{localStorage.setItem("kb_ts",JSON.stringify(t))}catch(e){}
  const te=document.querySelector("#side .tseg");te&&updTseg(te,true);
  if(tab=="baraban"&&$("bt")){$("bt").innerHTML=barTop();list()}else if(tab=="kabel"){kabellar()}else if(tab=="tugagan"){tug()}else render();paint()}
-const ldn=()=>finLoaded?"":`<div class="ldn"><span class="spin">${ic("ref",14)}</span>Tugagan barabanlar yuklanmoqda...</div>`;
+const ldn=()=>finLoaded?"":`<div class="ldn"><span class="spin">${ic("ref",14)}</span>Ma'lumotlar to'liq yuklanmoqda...</div>`;
 const nF=o=>Object.values(o).filter(Boolean).length,badge=n=>n?`<span class="bdg">${n}</span>`:"";
 function barTop(){const A=D.baraban.filter(b=>!isFin(b)&&(!ts()||b.tuman==ts())),mk={};A.forEach(b=>mk[b.marka]=(mk[b.marka]||0)+b.left);
  return `<div class="sum">${stat(A.length,"baraban")}${stat(fm(sum(A,"metr")),"jami m")}${stat(fm(sum(A,"used")),"ishlatildi")}${stat(fm(sum(A,"left")),"qoldi m")}</div><div class="chips">${Object.entries(mk).map(([k,v])=>`<span class="chip"><i style="background:var(--dim)"></i>${esc(k||"Markasiz")} <b>${fm(v)} m</b></span>`).join("")}</div>`}
@@ -341,7 +336,7 @@ function card(b,fin){
  <div class="mut sm">№${esc(b.raqam)} · ${esc(b.tuman)}</div>${fin?finLine(b):""}
  <div class="qr"><b class="qn">${fm(b.left)}<small>m qoldi</small></b><div class="qb"><div class="bar"><i class="${s[1]}" style="width:${pct}%"></i></div><span>jami ${fm(b.metr)} m</span></div></div>
  <div class="row">${fin?"":`<button class="btn s go" onclick="draw('${b.id}')">${ic("route",15)}Chizishni boshlash</button>`}<button class="btn sec s tg" onclick="togg('${b.id}',this)">${ic("chev",15)}<span>${o?"Yopish":"Batafsil"}</span></button></div>
- <div class="dtw"><div><div class="dt sm"><div>Ishlatildi: <b>${fm(b.used)} m</b> · Jami: <b>${fm(b.metr)} m</b></div><div class="mut">Qo'shilgan: ${b.sana?fmt(b.sana):"—"}</div>${b.izoh?`<div>${ii("note")} ${esc(b.izoh)}</div>`:""}<div class="row"><button class="btn sec s" onclick="showL('${b.id}')">${ic("cable",15)}Kabellar (${nk(b.id)})</button></div></div></div></div>
+ <div class="dtw"><div><div class="dt sm"><div>Ishlatildi: <b>${fm(b.used)} m</b> · Jami: <b>${fm(b.metr)} m</b></div><div class="mut">Qo'shilgan: ${b.sana?fmt(b.sana):"—"}</div>${b.izoh?`<div>${ii("note")} ${esc(b.izoh)}</div>`:""}<div class="row"><button class="btn sec s" onclick="showL('${b.id}')">${ic("cable",15)}Kabellar${finLoaded?" ("+nk(b.id)+")":""}</button></div></div></div></div>
  ${adm()?`<div class="acts"><button class="btn sec" title="Tahrirlash" aria-label="Tahrirlash" onclick="editD('${b.id}')">${ic("edit",16)}</button><button class="btn dng" title="O'chirish" aria-label="O'chirish" onclick="delD('${b.id}')">${ic("trash",16)}</button></div>`:""}</div>`}
 function vTug(s){
  const A=D.baraban.filter(b=>isFin(b)&&(!ts()||b.tuman==ts()));
@@ -499,20 +494,20 @@ function exportKmlAll(){
   (async()=>{toast("KML tayyorlanmoqda...");await needGeo(A.map(l=>l.id));const kml=kmlOf(A);toast("Telegramga yuborilmoqda...");
   try{const{j}=await api("sendKml",{name:n,kml,n:A.length,m:Math.round(sum(A,"metr")),cap:"📍 KML: "+n+"\n🔌 "+A.length+" ta kabel · "+Math.round(sum(A,"metr"))+" m\n👤 "+nm(S.u)});j.err?toast(j.err,"err"):toast("Telegramga yuborildi")}catch(e){toast("Telegramga yuborilmadi: internet yo'q","err")}})()})}
 let auto=false,wid=null,lastF=null,wl=null,ready=false,pts0="";
-const ACC=20,STEP=5,VMAX=12;
+const ACC=20,ACC0=5,STEP=5,VMAX=12;
 function gq(a){const e=$("gq");e.textContent="GPS: "+(a==null?"—":Math.round(a)+" m "+(a<=10?"(yaxshi)":a<=ACC?"(o'rtacha)":"(past)"));e.style.color=a==null?"var(--dim)":a<=10?"var(--ok)":a<=ACC?"var(--wr)":"var(--dg)"}
 function showMe(c,a){if(!me)return;me.clearLayers();if(a)L.circle(c,{radius:a,color:"#2563eb",weight:1,fillOpacity:.1}).addTo(me);L.circleMarker(c,{radius:8,color:"#fff",fillColor:"#2563eb",fillOpacity:1,weight:3}).addTo(me)}
 const toggleAuto=()=>auto?stopAuto():startAuto();
 function startAuto(){
  if(!navigator.geolocation)return toast("Brauzer GPS'ni qo'llamaydi","err");
- auto=true;ready=false;lastF=null;$("au").innerHTML=ic("pause",13)+" To'xtat";$("gh").textContent="GPS tayyorlanmoqda: aniqlik "+ACC+" m dan yaxshi bo'lishi kutilmoqda";
+ auto=true;ready=false;lastF=null;$("au").innerHTML=ic("pause",13)+" To'xtat";$("gh").textContent="GPS tayyorlanmoqda: aniqlik "+ACC0+" m yoki yaxshiroq bo'lishi kutilmoqda";
  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{});
  wid=navigator.geolocation.watchPosition(onFix,e=>{if(e.code==1){toast("GPS ruxsati berilmagan: brauzer sozlamasidan ruxsat bering","err");stopAuto()}else $("gh").textContent=e.code==3?"GPS signali kutilmoqda...":"GPS signali topilmadi"},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
 function stopAuto(){auto=false;if(wid!=null&&navigator.geolocation)navigator.geolocation.clearWatch(wid);wid=null;if(wl){wl.release().catch(()=>{});wl=null}const b=$("au");if(b)b.innerHTML=ic("play",13)+" Avto"}
 function onFix(p){
  const c=[p.coords.latitude,p.coords.longitude],a=p.coords.accuracy,t=p.timestamp;gq(a);showMe(c,a);
  if(!drawing||!auto)return;
- if(!ready){if(a>ACC){$("gh").textContent="GPS tayyorlanmoqda: aniqlik "+Math.round(a)+" m, kerak ≤ "+ACC+" m. Chizish hali boshlanmadi";return}ready=true;toast("GPS tayyor: yuring")}
+ if(!ready){if(a>ACC0){$("gh").textContent="GPS tayyorlanmoqda: aniqlik "+Math.round(a)+" m, kerak ≤ "+ACC0+" m. Chizish hali boshlanmadi";return}ready=true;toast("GPS tayyor: yuring")}
  if(a>ACC){$("gh").textContent="Signal past ("+Math.round(a)+" m): nuqta qo'shilmadi";return}
  if(pts.length){const d=L.latLng(pts[pts.length-1]).distanceTo(L.latLng(c));
   if(d<Math.max(STEP,a*.5))return;
@@ -579,7 +574,7 @@ function locate(){
  ()=>toast("Joylashuvni aniqlab bo'lmadi. GPS ruxsatini tekshiring","err"),{enableHighAccuracy:true,timeout:8000}))}
 if(S){$("login").style.display="none";$("splash").style.display="flex";$("spm").innerHTML=ic("drum",36);
  const t0=Date.now(),hideSp=()=>setTimeout(()=>{const e=$("splash");if(!e)return;e.classList.add("out");setTimeout(()=>e.remove(),600)},Math.max(0,3000-(Date.now()-t0)));
- if(D.baraban.length||D.tuman.length){start();loadParts().then(j=>{if(j)adopt(j)}).catch(()=>{});hideSp()}
+ if(D.baraban.length||D.tuman.length){start();bgFull();hideSp()}
  else loadParts().then(j=>{if(!j)return;mergePart(j);cache();start();hideSp()}).catch(e=>{$("splash").remove();$("login").style.display="";$("lu").value=S.u;$("err").textContent=/Login yoki parol/.test(e.message)?e.message:"Ulanib bo'lmadi. Qayta urinib ko'ring"})}
 </script>
 </body>
